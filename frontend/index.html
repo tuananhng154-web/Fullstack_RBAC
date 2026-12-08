@@ -247,8 +247,10 @@
   <script type="text/babel">
     const { useState, useEffect, useCallback, useRef } = React;
 
-    // Khi deploy online, chỉ đổi API_BASE sang URL backend của bạn (ví dụ: https://api.taniot.io.vn/api/v1)
-    const API_BASE = "http://localhost:3001/api/v1";
+    // Tự chọn API local hoặc API deploy online (đổi URL Render nếu tên service khác)
+    const API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+      ? "http://localhost:3001/api/v1"
+      : "https://fullstack-rbac-api-20235264.onrender.com/api/v1";
 
     const TOKEN_KEY = "rbac_token";
     const getToken = () => sessionStorage.getItem(TOKEN_KEY);
@@ -794,15 +796,31 @@
       }, [fetchUsers]);
 
       useEffect(() => {
-        if (!can(me, "roles:read")) return;
+        if (!can(me, "roles:read")) {
+          setRoleId("");
+          setRoles([]);
+          return;
+        }
+        let active = true;
         (async () => {
           try {
-            const { data } = await api.get("/roles", { params: { limit: 100 } });
-            setRoles(data.data);
+            const allRoles = [];
+            let p = 1;
+            let totalPages = 1;
+            do {
+              const { data } = await api.get("/roles", { params: { page: p, limit: 100 } });
+              allRoles.push(...data.data);
+              totalPages = data.meta.totalPages;
+              p += 1;
+            } while (active && p <= totalPages);
+            if (active) setRoles(allRoles);
           } catch (err) {
-            handleError(err);
+            if (active) handleError(err);
           }
         })();
+        return () => {
+          active = false;
+        };
       }, [me, handleError]);
 
       const changeFilter = useCallback(
@@ -913,9 +931,11 @@
               me={me}
               notify={notify}
               onClose={() => setAssigning(null)}
-              onSaved={() => {
+              onSaved={async () => {
+                const targetId = assigning.id;
                 setAssigning(null);
-                fetchUsers();
+                await fetchUsers();
+                if (sameId(targetId, me.id)) await reloadMe();
               }}
             />
           )}
@@ -1095,6 +1115,9 @@
     // ---- RolesPage ----
     function RolesPage({ me, notify, reloadMe }) {
       const [roles, setRoles] = useState([]);
+      const [meta, setMeta] = useState({ page: 1, limit: 5, totalItems: 0, totalPages: 1 });
+      const [page, setPage] = useState(1);
+      const [limit, setLimit] = useState(5);
       const [catalog, setCatalog] = useState([]);
       const [editing, setEditing] = useState(undefined);
 
@@ -1102,21 +1125,24 @@
         (err) => {
           notify("error", err.message);
           if (err.status === 403) reloadMe();
+          if (err.status === 404) setPage(1);
         },
         [notify, reloadMe]
       );
 
       const fetchData = useCallback(async () => {
         try {
-          const reqs = [api.get("/roles", { params: { limit: 100 } })];
+          const reqs = [api.get("/roles", { params: { page, limit } })];
           if (can(me, "permissions:read")) reqs.push(api.get("/permissions"));
           const [rolesRes, permRes] = await Promise.all(reqs);
           setRoles(rolesRes.data.data);
+          setMeta(rolesRes.data.meta);
+          if (page > rolesRes.data.meta.totalPages) setPage(rolesRes.data.meta.totalPages);
           if (permRes) setCatalog(permRes.data.data);
         } catch (err) {
           handleError(err);
         }
-      }, [me, handleError]);
+      }, [me, page, limit, handleError]);
 
       useEffect(() => {
         fetchData();
@@ -1129,7 +1155,11 @@
         try {
           await api.delete(`/roles/${role.id}`);
           notify("success", `Đã xóa vai trò ${role.name}.`);
-          await fetchData();
+          if (roles.length === 1 && page > 1) {
+            setPage(page - 1);
+          } else {
+            await fetchData();
+          }
         } catch (err) {
           handleError(err);
         }
@@ -1138,7 +1168,7 @@
       return (
         <div>
           <div className="toolbar" style={{ justifyContent: "space-between" }}>
-            <span className="muted">Tổng số vai trò: {roles.length}</span>
+            <span className="muted">Tổng số vai trò: {meta.totalItems}</span>
             {can(me, "roles:create") && (
               <button className="primary" onClick={() => setEditing(null)}>
                 + Thêm vai trò
@@ -1210,6 +1240,16 @@
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            meta={meta}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={(val) => {
+              setLimit(val);
+              setPage(1);
+            }}
+          />
 
           {editing !== undefined && (
             <RoleModal

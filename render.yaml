@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: fullstack-rbac-api-20235264
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_TTL
+        value: "3600"
+      - key: CORS_ORIGINS
+        value: https://taniot.page.gd,https://tuananhng154-web.github.io

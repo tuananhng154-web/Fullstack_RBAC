@@ -21,13 +21,26 @@ const isObjectId = (id) =>
 
 // Đọc và kiểm tra page/limit
 function parsePaging(query, details) {
-  const page = query.page === undefined ? 1 : Number(query.page);
-  const limit = query.limit === undefined ? 10 : Number(query.limit);
-  if (!Number.isInteger(page) || page < 1) {
+  const rawPage = query.page;
+  const rawLimit = query.limit;
+  const page =
+    rawPage === undefined ? 1 : /^\d+$/.test(String(rawPage)) ? Number(rawPage) : NaN;
+  const limit =
+    rawLimit === undefined ? 10 : /^\d+$/.test(String(rawLimit)) ? Number(rawLimit) : NaN;
+  if (!Number.isSafeInteger(page) || page < 1) {
     details.push(detail("page", "INVALID_VALUE", "page phải là số nguyên >= 1."));
   }
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     details.push(detail("limit", "OUT_OF_RANGE", "limit phải trong khoảng 1–100."));
+  }
+  if (
+    Number.isSafeInteger(page) &&
+    Number.isSafeInteger(limit) &&
+    page >= 1 &&
+    limit >= 1 &&
+    !Number.isSafeInteger((page - 1) * limit)
+  ) {
+    details.push(detail("page", "OUT_OF_RANGE", "page quá lớn."));
   }
   return { page, limit };
 }

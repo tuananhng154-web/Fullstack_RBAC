@@ -84,9 +84,8 @@ Mở `frontend/index.html` bằng **VS Code Live Server** (`http://127.0.0.1:550
 
 ## 4. Triển khai Online (với `taniot.page.gd` / `taniot.io.vn`)
 
-- **Backend (Node.js + Express)**: Deploy thư mục `backend/` lên **Render** (hoặc Railway/VPS). Trên dashboard Render cấu hình các biến môi trường `MONGODB_URI`, `JWT_SECRET`, `ACCESS_TOKEN_TTL=3600`, `CORS_ORIGINS=https://taniot.page.gd,http://127.0.0.1:5500,http://localhost:5500`.
-  - *Lưu ý:* Hosting miễn phí `taniot.page.gd` chỉ chạy file tĩnh (và có cơ chế anti-bot `?i=1` nên không dùng làm host Backend API được); tên miền `taniot.io.vn` hiện đang lỗi chứng chỉ SSL (`ERR_CERT_AUTHORITY_INVALID`) khi truy cập HTTPS.
-- **Frontend**: Mở `frontend/index.html`, sửa dòng `const API_BASE = ...` sang URL Backend online (ví dụ `https://<your-backend>.onrender.com/api/v1`), rồi upload `frontend/index.html` lên `taniot.page.gd` (hoặc GitHub Pages / Vercel / Netlify).
+- **Backend (Node.js + Express)**: Đã cấu hình sẵn [render.yaml](render.yaml) (có `GET /health` healthcheck tại `backend/server.js`). Chỉ cần nối GitHub repo lên Render (Blueprint hoặc Web Service với `Root Directory: backend`) và điền `MONGODB_URI`. Nhớ thêm origin Frontend online vào `CORS_ORIGINS`.
+- **Frontend**: `frontend/index.html` tự nhận diện `localhost`/`127.0.0.1` để gọi `http://localhost:3001/api/v1`, còn khi chạy online sẽ tự gọi URL Render khai báo trong `API_BASE` (nếu tên service Render của bạn khác `fullstack-rbac-api-20235264.onrender.com`, chỉ cần sửa đúng 1 dòng đó). Có sẵn `.github/workflows/pages.yml` để tự động deploy `frontend/` lên GitHub Pages, hoặc bạn có thể upload `frontend/index.html` trực tiếp lên `taniot.page.gd`.
 
 ---
 

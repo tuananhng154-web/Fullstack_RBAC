@@ -67,7 +67,7 @@
 | 14 | Frontend trang Vai trò + Modal Vai trò | Hoàn thành | Nhóm checkbox theo `resource`, gọi `reloadMe()` sau khi sửa |
 | 15 | Responsive (`< 768px`) | Hoàn thành | Bảng cuộn ngang, modal 95%, nút ≥ 44×44px |
 | 16 | Triển khai online (FE + BE + DB) | `[Cập nhật sau khi deploy]` | |
-| 17 | Phần mở rộng | Không làm / `[Nếu làm thêm thì ghi]` | |
+| 17 | Phần mở rộng: kiểm tra tình trạng dịch vụ `/health` | Hoàn thành | `GET /health` trả `200 { status: "ok" }` phục vụ healthcheck trên Render |
 
 ### 2.2. Tóm tắt
 `[Viết tóm tắt 5–8 câu về kết quả đã đạt được, quy trình test và deploy của bạn]`
@@ -88,8 +88,11 @@ git log --oneline --date=short --pretty=format:"%h %ad %s"
 ### 3.3. Cấu trúc thư mục thực tế
 ```text
 rbac-app/
+├── .github/workflows/pages.yml
 ├── .gitignore
 ├── README.md
+├── REPORT_DRAFT.md
+├── render.yaml
 ├── backend/
 │   ├── .env.example
 │   ├── package.json

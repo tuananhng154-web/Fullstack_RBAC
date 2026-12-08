@@ -22,6 +22,11 @@ app.use(
 );
 app.use(express.json({ limit: "100kb" }));
 
+// Health check cho Render / monitoring
+app.get("/health", (_req, res) => {
+  res.set("Cache-Control", "no-store").status(200).json({ status: "ok" });
+});
+
 // Routes
 app.use("/api/v1", require("./routes/auth")); // /auth/tokens, /me
 app.use("/api/v1/users", require("./routes/users"));

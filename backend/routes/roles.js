@@ -89,6 +89,13 @@ router.get("/", requirePermission("roles:read"), async (req, res) => {
 router.post("/", requirePermission("roles:create"), async (req, res) => {
   const body = req.body || {};
   const details = notAllowedFields(body, ["code", "name", "description", "permissions"]);
+  if (
+    body.description !== undefined &&
+    body.description !== null &&
+    typeof body.description !== "string"
+  ) {
+    details.push(detail("description", "INVALID_TYPE", "description phải là chuỗi."));
+  }
   if (details.length) {
     return fail(res, 400, "VALIDATION_ERROR", "Dữ liệu đầu vào không hợp lệ.", details);
   }
@@ -135,6 +142,13 @@ router.get("/:roleId", requirePermission("roles:read"), loadRole, async (req, re
 router.patch("/:roleId", requirePermission("roles:update"), loadRole, async (req, res) => {
   const body = req.body || {};
   const details = notAllowedFields(body, ["name", "description"]);
+  if (
+    body.description !== undefined &&
+    body.description !== null &&
+    typeof body.description !== "string"
+  ) {
+    details.push(detail("description", "INVALID_TYPE", "description phải là chuỗi."));
+  }
   if (details.length) {
     return fail(res, 400, "VALIDATION_ERROR", "Dữ liệu đầu vào không hợp lệ.", details);
   }
