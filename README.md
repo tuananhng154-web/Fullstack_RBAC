@@ -1,0 +1,118 @@
+# Bài tập Fullstack – Quản lý Người dùng & Phân quyền RBAC (IT4409)
+
+- **Sinh viên:** Nguyễn Tuấn Anh
+- **MSSV:** `20235264`
+- **Email:** `anh.nt235264@sis.hust.edu.vn`
+
+---
+
+## 1. Cấu trúc thư mục
+
+```text
+rbac-app/
+├── .gitignore
+├── README.md
+├── backend/
+│   ├── .env.example
+│   ├── package.json
+│   ├── server.js
+│   ├── seed.js
+│   ├── middleware/
+│   │   └── auth.js
+│   ├── models/
+│   │   ├── Permission.js
+│   │   ├── Role.js
+│   │   └── User.js
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── permissions.js
+│   │   ├── roles.js
+│   │   └── users.js
+│   └── utils/
+│       ├── http.js
+│       └── rbac.js
+├── frontend/
+│   └── index.html
+└── postman/
+    └── RBAC-Collection.json
+```
+
+---
+
+## 2. Chạy ở Local
+
+### Bước 1: Tạo `backend/.env`
+Copy `backend/.env.example` thành `backend/.env` và điền `MONGODB_URI` + `JWT_SECRET` của bạn:
+
+```env
+PORT=3001
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/it4409_rbac
+JWT_SECRET=<chuoi-ngau-nhien-dai>
+ACCESS_TOKEN_TTL=3600
+CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500,https://taniot.page.gd,https://taniot.io.vn
+```
+
+### Bước 2: Seed dữ liệu & chạy Backend
+```bash
+cd backend
+npm install
+npm run seed
+npm start
+```
+Backend chạy tại `http://localhost:3001/api/v1`.
+
+### Bước 3: Chạy Frontend
+Mở `frontend/index.html` bằng **VS Code Live Server** (`http://127.0.0.1:5500/frontend/index.html`) — **không** mở trực tiếp qua `file://`.
+
+---
+
+## 3. Tài khoản seed sẵn
+
+| Vai trò | Email | Mật khẩu | Ghi chú |
+|---|---|---|---|
+| `super-admin` | `anh.nt235264@sis.hust.edu.vn` | `Admin@2026` | Bản thân (dòng đầu tiên) |
+| `user-manager` | `thang.nv235100@sis.hust.edu.vn` | `Manager@2026` | Nhóm BTL |
+| `auditor` | `tuan.lm235101@sis.hust.edu.vn` | `Auditor@2026` | Nhóm BTL |
+| `tro-giang` *(custom)* | `minh.hq235102@sis.hust.edu.vn` | `User@2026` | Vai trò tự tạo |
+| `member` (locked) | `khanh.nq235110@sis.hust.edu.vn` | `User@2026` | Tài khoản bị khóa để test 403 |
+| `super-admin` (GV) | `gv.admin@sis.hust.edu.vn` | `GvAdmin@2026` | Tài khoản kiểm tra cho GV |
+| `user-manager` (GV) | `gv.manager@sis.hust.edu.vn` | `GvManager@2026` | Tài khoản kiểm tra cho GV |
+| `auditor` (GV) | `gv.auditor@sis.hust.edu.vn` | `GvAuditor@2026` | Tài khoản kiểm tra cho GV |
+| `member` (GV) | `gv.member@sis.hust.edu.vn` | `GvMember@2026` | Tài khoản kiểm tra cho GV |
+
+---
+
+## 4. Triển khai Online (với `taniot.page.gd` / `taniot.io.vn`)
+
+- **Backend (Node.js + Express)**: Deploy thư mục `backend/` lên **Render** (hoặc Railway/VPS). Trên dashboard Render cấu hình các biến môi trường `MONGODB_URI`, `JWT_SECRET`, `ACCESS_TOKEN_TTL=3600`, `CORS_ORIGINS=https://taniot.page.gd,http://127.0.0.1:5500,http://localhost:5500`.
+  - *Lưu ý:* Hosting miễn phí `taniot.page.gd` chỉ chạy file tĩnh (và có cơ chế anti-bot `?i=1` nên không dùng làm host Backend API được); tên miền `taniot.io.vn` hiện đang lỗi chứng chỉ SSL (`ERR_CERT_AUTHORITY_INVALID`) khi truy cập HTTPS.
+- **Frontend**: Mở `frontend/index.html`, sửa dòng `const API_BASE = ...` sang URL Backend online (ví dụ `https://<your-backend>.onrender.com/api/v1`), rồi upload `frontend/index.html` lên `taniot.page.gd` (hoặc GitHub Pages / Vercel / Netlify).
+
+---
+
+## 5. Kiểm thử Postman (`T01`–`T24`)
+
+1. Import file `postman/RBAC-Collection.json` vào Postman.
+2. Kiểm tra biến `baseUrl` của collection (`http://localhost:3001/api/v1` cho local, hoặc đổi thành URL online khi test bản deploy).
+3. Bấm **Run collection** để chạy tuần tự từ `00a`–`00e` đến `T01`–`T24`.
+
+---
+
+## 6. Ghi chú điền Báo cáo (`Ex3-RBAC-MaSV-HoTenSV.docx`)
+
+- **Mục 1.2**: Điền 4 tài khoản `gv.*@sis.hust.edu.vn` ở bảng trên.
+- **Mục 4.3 (Bản đồ endpoint → mã nguồn)**:
+  - `POST /auth/tokens`: `backend/routes/auth.js` (công khai)
+  - `GET /me`: `backend/routes/auth.js` (đã đăng nhập - `authenticate`)
+  - `GET /users`: `backend/routes/users.js` (`users:read`)
+  - `POST /users`: `backend/routes/users.js` (`users:create`, kèm `roles:assign` nếu có `roleIds`)
+  - `PATCH /users/:userId`: `backend/routes/users.js` (`users:update`)
+  - `DELETE /users/:userId`: `backend/routes/users.js` (`users:delete`)
+  - `PUT /users/:userId/roles/:roleId`: `backend/routes/users.js` (`roles:assign`)
+  - `DELETE /users/:userId/roles/:roleId`: `backend/routes/users.js` (`roles:assign`)
+  - `POST /roles`: `backend/routes/roles.js` (`roles:create`)
+  - `PUT /roles/:roleId/permissions`: `backend/routes/roles.js` (`roles:update`)
+  - `DELETE /roles/:roleId`: `backend/routes/roles.js` (`roles:delete`)
+- **Mục 6 & 7**: Chụp đủ các ảnh `S00`–`S19` trực tiếp trên bản deploy online (nhớ che bớt token, không lộ `MONGODB_URI`/`JWT_SECRET`).
+- **Mục 8**: Tự trả lời 10 câu phân tích dựa trên code thực tế, commit hash trên GitHub và ảnh chụp thực nghiệm của bạn.
+- Xuất báo cáo PDF đặt tên `20235264_NguyenTuanAnh_Ex4_RBAC.pdf` (và xóa mục *Hướng dẫn sử dụng template* ở đầu file mẫu trước khi xuất).
