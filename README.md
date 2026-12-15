@@ -73,10 +73,10 @@ Mở `frontend/index.html` bằng **VS Code Live Server** (`http://127.0.0.1:550
 
 | Vai trò | Email | Mật khẩu | Ghi chú |
 |---|---|---|---|
-| `super-admin` | `anh.nt235264@sis.hust.edu.vn` | `Admin@2026` | Bản thân (dòng đầu tiên) |
-| `user-manager` | `thang.nv235100@sis.hust.edu.vn` | `Manager@2026` | Nhóm BTL |
-| `auditor` | `tuan.lm235101@sis.hust.edu.vn` | `Auditor@2026` | Nhóm BTL |
-| `tro-giang` *(custom)* | `minh.hq235102@sis.hust.edu.vn` | `User@2026` | Vai trò tự tạo |
+| `super-admin` | `anh.nt235264@sis.hust.edu.vn` | `Admin@2026` | Bản thân (dòng đầu tiên — Nhóm 4) |
+| `user-manager` | `tuan.hm235100@sis.hust.edu.vn` | `Manager@2026` | Hoàng Minh Tuấn (Nhóm 4 BTL) |
+| `auditor` | `khanh.ct235101@sis.hust.edu.vn` | `Auditor@2026` | Chu Tuấn Khanh (Nhóm 4 BTL) |
+| `tro-giang` *(custom)* | `thang.vq235102@sis.hust.edu.vn` | `User@2026` | Vũ Quang Thắng (Nhóm 4 BTL — vai trò tự tạo) |
 | `member` (locked) | `khanh.nq235110@sis.hust.edu.vn` | `User@2026` | Tài khoản bị khóa để test 403 |
 | `super-admin` (GV) | `gv.admin@sis.hust.edu.vn` | `GvAdmin@2026` | Tài khoản kiểm tra cho GV |
 | `user-manager` (GV) | `gv.manager@sis.hust.edu.vn` | `GvManager@2026` | Tài khoản kiểm tra cho GV |
