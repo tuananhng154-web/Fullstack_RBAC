@@ -2,7 +2,10 @@
 
 - **Sinh viên:** Nguyễn Tuấn Anh
 - **MSSV:** `20235264`
+- **Lớp / Mã lớp:** `IT4409 - 172920`
 - **Email:** `anh.nt235264@sis.hust.edu.vn`
+- **Frontend Online (GitHub Pages):** https://tuananhng154-web.github.io/Fullstack_RBAC/
+- **Backend Base URL (Render):** https://fullstack-rbac-api-20235264.onrender.com/api/v1
 
 ---
 
@@ -49,7 +52,7 @@ PORT=3001
 MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/it4409_rbac
 JWT_SECRET=<chuoi-ngau-nhien-dai>
 ACCESS_TOKEN_TTL=3600
-CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500,https://taniot.page.gd,https://taniot.io.vn
+CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500,https://tuananhng154-web.github.io
 ```
 
 ### Bước 2: Seed dữ liệu & chạy Backend
@@ -82,10 +85,11 @@ Mở `frontend/index.html` bằng **VS Code Live Server** (`http://127.0.0.1:550
 
 ---
 
-## 4. Triển khai Online (với `taniot.page.gd` / `taniot.io.vn`)
+## 4. Triển khai Online
 
-- **Backend (Node.js + Express)**: Đã cấu hình sẵn [render.yaml](render.yaml) (có `GET /health` healthcheck tại `backend/server.js`). Chỉ cần nối GitHub repo lên Render (Blueprint hoặc Web Service với `Root Directory: backend`) và điền `MONGODB_URI`. Nhớ thêm origin Frontend online vào `CORS_ORIGINS`.
-- **Frontend**: `frontend/index.html` tự nhận diện `localhost`/`127.0.0.1` để gọi `http://localhost:3001/api/v1`, còn khi chạy online sẽ tự gọi URL Render khai báo trong `API_BASE` (nếu tên service Render của bạn khác `fullstack-rbac-api-20235264.onrender.com`, chỉ cần sửa đúng 1 dòng đó). Có sẵn `.github/workflows/pages.yml` để tự động deploy `frontend/` lên GitHub Pages, hoặc bạn có thể upload `frontend/index.html` trực tiếp lên `taniot.page.gd`.
+- **Backend (Render – Web Service Free):** https://fullstack-rbac-api-20235264.onrender.com (API Base URL: `/api/v1`, Health check: `/health`). Triển khai qua [render.yaml](render.yaml) (`Root Directory: backend`, `npm install` → `npm start`).
+- **Frontend (GitHub Pages):** https://tuananhng154-web.github.io/Fullstack_RBAC/ — tự động deploy thư mục `frontend/` qua GitHub Actions ([.github/workflows/pages.yml](.github/workflows/pages.yml)). `frontend/index.html` tự nhận diện `localhost`/`127.0.0.1` cho môi trường local và tự gọi URL Render khi chạy online.
+- **Database (MongoDB Atlas – M0 Free, AWS Singapore `ap-southeast-1`):** Database `it4409_rbac` với 3 collection `permissions`, `roles`, `users`.
 
 ---
 
