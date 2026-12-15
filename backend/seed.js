@@ -99,7 +99,7 @@ const USERS = [
     roles: ["tro-giang"],
   },
   {
-    email: "an.nv235104@sis.hust.edu.vn",
+    email: "an.nguyen235104@sis.hust.edu.vn",
     fullName: "Nguyễn Văn An",
     phone: "+84912000104",
     password: "User@2026",
